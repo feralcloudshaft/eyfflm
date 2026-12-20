@@ -1,0 +1,274 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Nyx base styles: soft, clean, light — white base with a faint rose accent. */
+:root {
+  color-scheme: light;
+  /* Standard focus ring token (blush-700). Meets 3:1 against blush-50…300
+     surfaces and stays visible on blush-500 primary buttons thanks to the
+     offset and the light halo. */
+  --nyx-focus-ring: #a63b49;
+  --nyx-focus-halo: #fffbfb;
+  --nyx-card-padding: 1.25rem;
+  --nyx-control-pad-y: 0.625rem;
+  --nyx-control-pad-x: 1rem;
+  --nyx-control-min-height: 2.75rem;
+  --nyx-list-gap: 1.25rem;
+}
+
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+html[data-density="compact"] {
+  --nyx-card-padding: 0.875rem;
+  --nyx-control-pad-y: 0.375rem;
+  --nyx-control-pad-x: 0.75rem;
+  --nyx-list-gap: 0.75rem;
+}
+
+body {
+  @apply bg-blush-50 text-ink antialiased dark:bg-blush-950 dark:text-ink-dark;
+  overflow-x: clip;
+}
+
+.font-mono {
+  overflow-wrap: anywhere;
+}
+
+a[href],
+button,
+select {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--nyx-control-min-height);
+}
+
+* {
+  @apply border-blush-200;
+}
+
+/*
+ * Standard keyboard focus ring for every interactive element.
+ * :focus-visible keeps it off mouse/touch clicks. The halo sits between the
+ * element and the offset outline so the ring stays visible on any surface,
+ * including blush-500 primary buttons.
+ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--nyx-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--nyx-focus-halo);
+}
+
+/* Non-essential motion: honour the OS reduced-motion preference globally. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Loading/status indicators rely on text, so no motion is needed at all. */
+  [data-motion="essential"] {
+    animation: none !important;
+  }
+}
+
+/*
+ * Windows forced-colors (High Contrast) mode.
+ * Background colours collapse to Canvas, so every primitive needs a border
+ * or outline in system colours. No state may rely on background alone.
+ */
+@media (forced-colors: active) {
+  :root {
+    --nyx-focus-ring: Highlight;
+    --nyx-focus-halo: Canvas;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* Cards keep a visible edge without their shadow. */
+  .nyx-card {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  /* Buttons keep their shape and difference between variants. */
+  .nyx-button {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+  }
+  .nyx-button[data-variant="primary"] {
+    border-width: 2px;
+  }
+  .nyx-button[data-variant="secondary"] {
+    border-style: solid;
+  }
+  .nyx-button[data-variant="danger"] {
+    border-style: dashed;
+    border-color: CanvasText;
+  }
+  .nyx-button[data-variant="ghost"] {
+    border-style: dotted;
+  }
+  .nyx-button:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  /* Inputs: edge, invalid and disabled states stay distinguishable. */
+  .nyx-input {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+  .nyx-input[aria-invalid="true"] {
+    border-width: 2px;
+    border-style: dashed;
+  }
+  .nyx-input:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  /* Badge tones: each tone gets a different border style, so tone is not
+     conveyed by background colour alone. */
+  .nyx-badge {
+    border: 1px solid CanvasText;
+    color: CanvasText;
+  }
+  .nyx-badge[data-tone="success"] {
+    border-width: 3px;
+    border-style: double;
+  }
+  .nyx-badge[data-tone="danger"] {
+    border-style: dashed;
+  }
+  .nyx-badge[data-tone="neutral"] {
+    border-style: dotted;
+  }
+
+  /* Selected navigation / current item: outline, not just a highlight. */
+  [aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+    text-decoration: underline;
+  }
+}
+
+/* Respect user reduced-motion preferences (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Preserve visible focus outlines in Windows High Contrast / forced-colors mode. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* Issue #148: physical insets work in both LTR and RTL, including landscape.
+   The viewport owns top/side insets once; fixed controls need their own. */
+:root {
+  --nyx-safe-top: env(safe-area-inset-top, 0px);
+  --nyx-safe-right: env(safe-area-inset-right, 0px);
+  --nyx-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nyx-safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  /* Suppress pull-to-refresh at the page boundary, not scrolling in lists. */
+  overscroll-behavior-y: contain;
+}
+
+.nyx-viewport {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--nyx-safe-top);
+  padding-left: var(--nyx-safe-left);
+  padding-right: var(--nyx-safe-right);
+}
+
+.nyx-skip-link:focus {
+  top: calc(1rem + var(--nyx-safe-top));
+  left: calc(1rem + var(--nyx-safe-left));
+  right: auto;
+}
+
+.nyx-main {
+  padding-bottom: calc(7rem + var(--nyx-safe-bottom));
+}
+
+.nyx-footer {
+  padding-bottom: calc(6rem + var(--nyx-safe-bottom));
+}
+
+.nyx-bottom-nav {
+  padding-left: var(--nyx-safe-left);
+  padding-right: var(--nyx-safe-right);
+  padding-bottom: var(--nyx-safe-bottom);
+}
+
+.nyx-lock-warning {
+  bottom: calc(1rem + var(--nyx-safe-bottom));
+  left: var(--nyx-safe-left);
+  right: var(--nyx-safe-right);
+}
+
+.nyx-install-hint {
+  left: calc(1rem + var(--nyx-safe-left));
+  right: calc(1rem + var(--nyx-safe-right));
+  bottom: calc(6rem + var(--nyx-safe-bottom));
+}
+
+@media (min-width: 640px) {
+  .nyx-main {
+    padding-bottom: calc(4rem + var(--nyx-safe-bottom));
+  }
+  .nyx-footer {
+    padding-bottom: calc(2rem + var(--nyx-safe-bottom));
+  }
+  .nyx-install-hint {
+    bottom: calc(1.5rem + var(--nyx-safe-bottom));
+  }
+}
+
+/* No session or route decisions depend on display mode. The CSS media
+   query covers pre-hydration; the root attribute covers older iOS. */
+@media (display-mode: standalone) {
+  .nyx-install-hint {
+    display: none;
+  }
+}
+
+html[data-display-mode="standalone"] .nyx-install-hint {
+  display: none;
+}
